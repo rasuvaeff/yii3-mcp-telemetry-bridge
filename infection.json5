@@ -28,6 +28,17 @@
         // so it is reported Not Covered and can never be killed, whatever #[Covers]
         // says. Measured on pinned-http-client 2026-11-01: 4 of 4 such mutants were
         // Not Covered, none killed.
-        "PublicVisibility": false
+        "PublicVisibility": false,
+        // The observe((float) ...) line in MetricsToolCallInterceptor: the cast
+        // exists for psalm's strict binary operands (int / float) and is a
+        // runtime no-op (PHP promotes the division to float itself), so its
+        // removal changes no observable behavior - unkillable by any test.
+        // Measured 2026-12-16: the escaped mutant was exactly this cast, CI
+        // MSI 98.7% against minMsi 100.
+        "CastFloat": {
+            "ignoreSourceCodeByRegex": [
+                "\\(float\\) \\(hrtime\\(true\\) - \\$startedAt\\) / 1e9,"
+            ]
+        }
     }
 }

@@ -77,6 +77,14 @@ final readonly class MetricsToolCallInterceptor implements ToolCallInterceptorIn
     private function record(string $tool, int $startedAt, CallOutcome $outcome): void
     {
         $this->calls->inc(labels: new LabelSet(['tool' => $tool, 'outcome' => $outcome->value]));
-        $this->duration->observe((float) (hrtime(true) - $startedAt) / 1e9, new LabelSet(['tool' => $tool]));
+        $this->duration->observe(
+            // The (float) cast is required by psalm's strict binary operands
+            // (int / float); at runtime it is a no-op - PHP promotes the
+            // division to float on its own - so a CastFloat mutant on this
+            // line is unkillable by any test and is ignored in
+            // infection.json5.
+            (float) (hrtime(true) - $startedAt) / 1e9,
+            new LabelSet(['tool' => $tool]),
+        );
     }
 }
